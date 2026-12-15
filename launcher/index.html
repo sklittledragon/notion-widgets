@@ -1,0 +1,73 @@
+ <!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Launcher</title>
+
+<style>
+  body {
+    margin: 0;
+    padding: 8px;
+    background: transparent;
+  }
+
+  .launcher {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .launcher a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    background: rgba(128, 128, 128, 0.12);
+    border-radius: 12px;
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .launcher a:hover {
+    background: rgba(128, 128, 128, 0.25);
+    transform: scale(1.04);
+  }
+
+  .launcher img {
+    width: 50%;
+    height: 50%;
+    object-fit: contain;
+  }
+</style>
+</head>
+
+<body>
+  <div class="launcher">
+
+    <a href="https://discord.com/app"
+       target="_blank" rel="noopener noreferrer"
+       title="Discord">
+      <img src="https://www.google.com/s2/favicons?domain=discord.com&sz=128" alt="Discord">
+    </a>
+
+    <a href="https://www.notion.so"
+       target="_blank" rel="noopener noreferrer"
+       title="Notion">
+      <img src="https://www.google.com/s2/favicons?domain=notion.so&sz=128" alt="Notion">
+    </a>
+
+    <a href="https://chatgpt.com"
+       target="_blank" rel="noopener noreferrer"
+       title="ChatGPT">
+      <img src="https://www.google.com/s2/favicons?domain=chatgpt.com&sz=128" alt="ChatGPT">
+    </a>
+
+    <a href="https://open.spotify.com"
+       target="_blank" rel="noopener noreferrer"
+       title="Spotify">
+      <img src="https://www.google.com/s2/favicons?domain=spotify.com&sz=128" alt="Spotify">
+    </a>
+
+  </div>
+</body>
+</html>
