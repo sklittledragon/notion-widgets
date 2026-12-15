@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Search</title>
+
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background: #191919;
+    font-family: Arial, sans-serif;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 56px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    background: #2a2a2a;
+    border-radius: 9px;
+    transition: background 0.2s;
+  }
+
+  .search-box:hover {
+    background: #333333;
+  }
+
+  .google-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #ffffff;
+    font-size: 16px;
+  }
+
+  .search-box input::placeholder {
+    color: #999999;
+  }
+
+  .search-box button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #aaaaaa;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .search-box button:hover {
+    color: #ffffff;
+  }
+</style>
+</head>
+
+<body>
+
+  <form class="search-box"
+        action="https://www.google.com/search"
+        method="GET"
+        target="_blank">
+
+    <img class="google-icon"
+         src="https://www.google.com/s2/favicons?domain=google.com&sz=128"
+         alt="Google">
+
+    <input type="text"
+           name="q"
+           placeholder="Googleで検索"
+           autocomplete="off"
+           aria-label="Googleで検索"
+           required>
+
+    <button type="submit" aria-label="検索">
+      <svg width="22" height="22"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M16 16L21 21"/>
+      </svg>
+    </button>
+
+  </form>
+
+</body>
+</html>
