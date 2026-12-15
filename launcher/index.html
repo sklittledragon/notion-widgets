@@ -8,34 +8,35 @@
 <style>
   body {
     margin: 0;
-    padding: 8px;
-    background: transparent;
+    padding: 0;
+    background: #191919;
   }
 
   .launcher {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(12, 44px);
+    gap: 6px;
+    width: max-content;
   }
 
   .launcher a {
     display: flex;
     align-items: center;
     justify-content: center;
-    aspect-ratio: 1 / 1;
-    background: rgba(128, 128, 128, 0.12);
-    border-radius: 12px;
-    transition: background 0.2s, transform 0.2s;
+    width: 44px;
+    height: 44px;
+    background: #2a2a2a;
+    border-radius: 9px;
+    transition: background 0.2s;
   }
 
   .launcher a:hover {
-    background: rgba(128, 128, 128, 0.25);
-    transform: scale(1.04);
+    background: #404040;
   }
 
   .launcher img {
-    width: 50%;
-    height: 50%;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
   }
 </style>
