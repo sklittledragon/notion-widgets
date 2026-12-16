@@ -57,14 +57,16 @@
 
   .month-row {
     display: grid;
-    grid-template-columns: 24px repeat(31, minmax(0, 1fr));
+    grid-template-columns: 32px repeat(31, minmax(0, 1fr));
     align-items: center;
     gap: 3px;
   }
 
   .month-label {
-    font-size: 11px;
+    font-size: 16px;
+    font-weight: 500;
     color: var(--subtext);
+    text-align: center;
   }
 
   .day {
@@ -120,7 +122,7 @@
     }
 
     .month-label {
-      font-size: 10px;
+      font-size: 12px;
     }
   }
 </style>
