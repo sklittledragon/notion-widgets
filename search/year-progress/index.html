@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Year Progress</title>
+
+<style>
+  :root {
+    --background: #191919;
+    --text: #eeeeee;
+    --subtext: #999999;
+    --past: #528b71;
+    --today: #a3d9b5;
+    --future: #333333;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+  }
+
+  .widget {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .title {
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  .percentage {
+    font-size: 14px;
+    color: var(--subtext);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calendar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .month-row {
+    display: grid;
+    grid-template-columns: 24px repeat(31, minmax(0, 1fr));
+    align-items: center;
+    gap: 3px;
+  }
+
+  .month-label {
+    font-size: 11px;
+    color: var(--subtext);
+  }
+
+  .day {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--future);
+  }
+
+  .day.past {
+    background: var(--past);
+  }
+
+  .day.today {
+    background: var(--today);
+  }
+
+  .day.empty {
+    visibility: hidden;
+  }
+
+  .day:not(.empty):hover {
+    outline: 1px solid #ffffff;
+    outline-offset: 1px;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--subtext);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 400px) {
+    .widget {
+      padding: 8px;
+    }
+
+    .month-row {
+      grid-template-columns: 20px repeat(31, minmax(0, 1fr));
+      gap: 2px;
+    }
+
+    .calendar {
+      gap: 4px;
+    }
+
+    .day {
+      border-radius: 1px;
+    }
+
+    .month-label {
+      font-size: 10px;
+    }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="widget">
+
+  <div class="header">
+    <div class="title" id="yearTitle"></div>
+    <div class="percentage" id="percentage"></div>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="footer">
+    <span id="elapsed"></span>
+    <span id="remaining"></span>
+  </div>
+
+</div>
+
+<script>
+  let lastRenderedDate = "";
+
+  function renderProgress() {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const currentMonth = now.getMonth();
+    const currentDay = now.getDate();
+
+    const dateKey =
+      `${year}-${currentMonth}-${currentDay}`;
+
+    if (dateKey === lastRenderedDate) {
+      return;
+    }
+
+    lastRenderedDate = dateKey;
+
+    const millisecondsPerDay = 86400000;
+
+    const startOfYear = Date.UTC(year, 0, 1);
+    const startOfNextYear = Date.UTC(year + 1, 0, 1);
+
+    const today = Date.UTC(
+      year,
+      currentMonth,
+      currentDay
+    );
+
+    const totalDays =
+      (startOfNextYear - startOfYear)
+      / millisecondsPerDay;
+
+    const elapsedDays =
+      (today - startOfYear)
+      / millisecondsPerDay;
+
+    const remainingDays =
+      totalDays - elapsedDays;
+
+    const progress =
+      (elapsedDays / totalDays) * 100;
+
+    document.getElementById("yearTitle").textContent =
+      `${year} Year Progress`;
+
+    document.getElementById("percentage").textContent =
+      `${progress.toFixed(1)}%`;
+
+    document.getElementById("elapsed").textContent =
+      `${elapsedDays} / ${totalDays} days`;
+
+    document.getElementById("remaining").textContent =
+      `${remainingDays} days remaining`;
+
+    const calendar =
+      document.getElementById("calendar");
+
+    calendar.innerHTML = "";
+
+    for (let month = 0; month < 12; month++) {
+
+      const row = document.createElement("div");
+      row.className = "month-row";
+
+      const label = document.createElement("div");
+      label.className = "month-label";
+
+      label.textContent =
+        String(month + 1).padStart(2, "0");
+
+      row.appendChild(label);
+
+      const daysInMonth =
+        new Date(year, month + 1, 0).getDate();
+
+      for (let day = 1; day <= 31; day++) {
+
+        const cell = document.createElement("div");
+        cell.className = "day";
+
+        if (day > daysInMonth) {
+
+          cell.classList.add("empty");
+
+        } else {
+
+          const date = Date.UTC(year, month, day);
+
+          if (date < today) {
+            cell.classList.add("past");
+          } else if (date === today) {
+            cell.classList.add("today");
+          }
+
+          cell.title =
+            `${year}/${month + 1}/${day}`;
+
+        }
+
+        row.appendChild(cell);
+      }
+
+      calendar.appendChild(row);
+    }
+  }
+
+  renderProgress();
+
+  setInterval(renderProgress, 1000);
+
+  document.addEventListener(
+    "visibilitychange",
+    renderProgress
+  );
+</script>
+
+</body>
+</html>
