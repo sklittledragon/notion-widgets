@@ -201,6 +201,7 @@
 
   </form>
 
+
 <script>
   const engines = {
     google: {
@@ -242,12 +243,6 @@
       button.classList.toggle("active", active);
       button.setAttribute("aria-pressed", String(active));
     });
-
-    try {
-      localStorage.setItem("searchEngine", key);
-    } catch (error) {
-      // 保存できない場合も検索可能
-    }
   }
 
   buttons.forEach(button => {
@@ -256,16 +251,8 @@
     });
   });
 
-  let savedEngine = "google";
-
-  try {
-    savedEngine =
-      localStorage.getItem("searchEngine") || "google";
-  } catch (error) {
-    // 初期値のGoogleを使用
-  }
-
-  updateEngine(savedEngine);
+  // 初期検索エンジンをGoogleに固定
+  updateEngine("google");
 </script>
 
 </body>
