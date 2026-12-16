@@ -12,7 +12,6 @@
     padding: 0;
     background: #191919;
     font-family: Arial, sans-serif;
-    color-scheme: dark;
   }
 
   .search-box {
@@ -32,57 +31,51 @@
     background: #333333;
   }
 
+  /* 検索エンジン選択欄 */
   .engine-selector {
-    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-right: 1px solid #404040;
+    flex-shrink: 0;
+  }
+
+  .engine-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    width: 56px;
-    height: 100%;
-    flex-shrink: 0;
-    border-right: 1px solid #404040;
-    border-radius: 9px 0 0 9px;
-    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
     cursor: pointer;
-    transition: background 0.2s;
+    opacity: 0.5;
+    transition: background 0.2s, opacity 0.2s;
   }
 
-  .engine-selector:hover {
+  .engine-button:hover {
     background: #404040;
+    opacity: 1;
   }
 
-  .engine-selector:focus-within {
-    background: #404040;
+  .engine-button.active {
+    background: #484848;
+    opacity: 1;
   }
 
-  .engine-icon {
-    width: 24px;
-    height: 24px;
+  .engine-button img {
+    width: 22px;
+    height: 22px;
     object-fit: contain;
     pointer-events: none;
   }
 
-  .selector-arrow {
-    color: #999999;
-    pointer-events: none;
-  }
-
-  .engine-selector select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-    font-size: 16px;
-  }
-
-  .engine-selector option {
-    background: #2a2a2a;
-    color: #ffffff;
-  }
-
+  /* 検索入力欄 */
   .search-box input {
     flex: 1;
     min-width: 0;
@@ -98,7 +91,8 @@
     color: #999999;
   }
 
-  .search-box button {
+  /* 検索実行ボタン */
+  .search-button {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -110,8 +104,31 @@
     flex-shrink: 0;
   }
 
-  .search-box button:hover {
+  .search-button:hover {
     color: #ffffff;
+  }
+
+  /* スマホ等の狭い表示領域 */
+  @media (max-width: 360px) {
+    .search-box {
+      gap: 8px;
+      padding-right: 12px;
+    }
+
+    .engine-selector {
+      gap: 2px;
+      padding: 0 6px;
+    }
+
+    .engine-button {
+      width: 30px;
+      height: 30px;
+    }
+
+    .engine-button img {
+      width: 20px;
+      height: 20px;
+    }
   }
 </style>
 </head>
@@ -124,30 +141,39 @@
         method="GET"
         target="_top">
 
-    <div class="engine-selector">
+    <div class="engine-selector"
+         role="group"
+         aria-label="検索エンジン">
 
-      <img class="engine-icon"
-           id="engineIcon"
-           src="https://www.google.com/s2/favicons?domain=google.com&sz=128"
-           alt="Google">
+      <button type="button"
+              class="engine-button active"
+              data-engine="google"
+              title="Google"
+              aria-label="Google"
+              aria-pressed="true">
+        <img src="https://www.google.com/s2/favicons?domain=google.com&sz=128"
+             alt="Google">
+      </button>
 
-      <svg class="selector-arrow"
-           width="10" height="10"
-           viewBox="0 0 24 24"
-           fill="none"
-           stroke="currentColor"
-           stroke-width="2"
-           stroke-linecap="round"
-           stroke-linejoin="round">
-        <path d="M6 9L12 15L18 9"/>
-      </svg>
+      <button type="button"
+              class="engine-button"
+              data-engine="youtube"
+              title="YouTube"
+              aria-label="YouTube"
+              aria-pressed="false">
+        <img src="https://www.google.com/s2/favicons?domain=youtube.com&sz=128"
+             alt="YouTube">
+      </button>
 
-      <select id="engineSelect"
-              aria-label="検索エンジンを選択">
-        <option value="google">Google</option>
-        <option value="youtube">YouTube</option>
-        <option value="amazon">Amazon</option>
-      </select>
+      <button type="button"
+              class="engine-button"
+              data-engine="amazon"
+              title="Amazon"
+              aria-label="Amazon"
+              aria-pressed="false">
+        <img src="https://www.google.com/s2/favicons?domain=amazon.co.jp&sz=128"
+             alt="Amazon">
+      </button>
 
     </div>
 
@@ -159,7 +185,9 @@
            aria-label="Googleで検索"
            required>
 
-    <button type="submit" aria-label="検索">
+    <button type="submit"
+            class="search-button"
+            aria-label="検索">
       <svg width="22" height="22"
            viewBox="0 0 24 24"
            fill="none"
@@ -177,65 +205,67 @@
   const engines = {
     google: {
       name: "Google",
-      domain: "google.com",
       action: "https://www.google.com/search",
       parameter: "q"
     },
     youtube: {
       name: "YouTube",
-      domain: "youtube.com",
       action: "https://www.youtube.com/results",
       parameter: "search_query"
     },
     amazon: {
       name: "Amazon",
-      domain: "amazon.co.jp",
       action: "https://www.amazon.co.jp/s",
       parameter: "k"
     }
   };
 
   const form = document.getElementById("searchForm");
-  const select = document.getElementById("engineSelect");
-  const icon = document.getElementById("engineIcon");
   const input = document.getElementById("searchInput");
+  const buttons = document.querySelectorAll(".engine-button");
 
   function updateEngine(key) {
-    const engine = engines[key] || engines.google;
+    if (!engines[key]) {
+      key = "google";
+    }
+
+    const engine = engines[key];
 
     form.action = engine.action;
     input.name = engine.parameter;
     input.placeholder = engine.name + "で検索";
     input.setAttribute("aria-label", engine.name + "で検索");
 
-    icon.src =
-      "https://www.google.com/s2/favicons?domain="
-      + engine.domain + "&sz=128";
+    buttons.forEach(button => {
+      const active = button.dataset.engine === key;
 
-    icon.alt = engine.name;
-  }
-
-  select.addEventListener("change", () => {
-    updateEngine(select.value);
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
 
     try {
-      localStorage.setItem("searchEngine", select.value);
+      localStorage.setItem("searchEngine", key);
     } catch (error) {
-      // ストレージが利用できない場合も検索可能
+      // 保存できない場合も検索可能
     }
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      updateEngine(button.dataset.engine);
+    });
   });
 
-  try {
-    const savedEngine = localStorage.getItem("searchEngine");
+  let savedEngine = "google";
 
-    if (savedEngine && engines[savedEngine]) {
-      select.value = savedEngine;
-    }
+  try {
+    savedEngine =
+      localStorage.getItem("searchEngine") || "google";
   } catch (error) {
     // 初期値のGoogleを使用
   }
 
-  updateEngine(select.value);
+  updateEngine(savedEngine);
 </script>
 
 </body>
