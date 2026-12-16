@@ -130,6 +130,36 @@
       height: 20px;
     }
   }
+    .target-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #aaaaaa;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s;
+  }
+  
+  .target-button:hover {
+    background: #404040;
+    color: #ffffff;
+  }
+  
+  .target-button.active {
+    background: #484848;
+    color: #ffffff;
+  }
+  
+  .target-button svg {
+    width: 18px;
+    height: 18px;
+  }
 </style>
 </head>
 
@@ -139,7 +169,7 @@
         id="searchForm"
         action="https://www.google.com/search"
         method="GET"
-        target="_top">
+        target="_blank">
 
     <div class="engine-selector"
          role="group"
@@ -184,6 +214,31 @@
            autocomplete="off"
            aria-label="Googleで検索"
            required>
+
+    <button type="button"
+        class="target-button active"
+        id="targetButton"
+        title="新規タブで開く"
+        aria-label="新規タブで開く"
+        aria-pressed="true">
+
+        <svg id="targetIcon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+      
+          <path d="M15 3h6v6"/>
+          <path d="M10 14L21 3"/>
+          <path d="M21 14v5a2 2 0 0 1-2 2H5
+                   a2 2 0 0 1-2-2V5
+                   a2 2 0 0 1 2-2h5"/>
+      
+        </svg>
+      
+    </button>
 
     <button type="submit"
             class="search-button"
@@ -253,6 +308,62 @@
 
   // 初期検索エンジンをGoogleに固定
   updateEngine("google");
+  const targetButton =
+    document.getElementById("targetButton");
+  
+  const targetIcon =
+    document.getElementById("targetIcon");
+  
+  let openInNewTab = true;
+  
+  function updateTarget() {
+  
+    form.target = openInNewTab
+      ? "_blank"
+      : "_top";
+  
+    targetButton.classList.toggle(
+      "active",
+      openInNewTab
+    );
+  
+    targetButton.setAttribute(
+      "aria-pressed",
+      String(openInNewTab)
+    );
+  
+    const label = openInNewTab
+      ? "新規タブで開く"
+      : "現在のタブで開く";
+  
+    targetButton.title = label;
+  
+    targetButton.setAttribute(
+      "aria-label",
+      label
+    );
+  
+    targetIcon.innerHTML = openInNewTab
+      ? `
+        <path d="M15 3h6v6"/>
+        <path d="M10 14L21 3"/>
+        <path d="M21 14v5a2 2 0 0 1-2 2H5
+                 a2 2 0 0 1-2-2V5
+                 a2 2 0 0 1 2-2h5"/>
+        `
+      : `
+        <path d="M3 12h14"/>
+        <path d="M12 7l5 5-5 5"/>
+        <path d="M21 5v14"/>
+        `;
+  }
+  
+  targetButton.addEventListener("click", () => {
+    openInNewTab = !openInNewTab;
+    updateTarget();
+  });
+  
+  updateTarget();
 </script>
 
 </body>
