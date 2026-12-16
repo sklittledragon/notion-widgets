@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Google Search</title>
+<title>Multi Search</title>
 
 <style>
   body {
@@ -11,6 +12,7 @@
     padding: 0;
     background: #191919;
     font-family: Arial, sans-serif;
+    color-scheme: dark;
   }
 
   .search-box {
@@ -19,7 +21,7 @@
     gap: 12px;
     width: 100%;
     height: 56px;
-    padding: 0 16px;
+    padding: 0 16px 0 0;
     box-sizing: border-box;
     background: #2a2a2a;
     border-radius: 9px;
@@ -30,10 +32,55 @@
     background: #333333;
   }
 
-  .google-icon {
+  .engine-selector {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 56px;
+    height: 100%;
+    flex-shrink: 0;
+    border-right: 1px solid #404040;
+    border-radius: 9px 0 0 9px;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .engine-selector:hover {
+    background: #404040;
+  }
+
+  .engine-selector:focus-within {
+    background: #404040;
+  }
+
+  .engine-icon {
     width: 24px;
     height: 24px;
     object-fit: contain;
+    pointer-events: none;
+  }
+
+  .selector-arrow {
+    color: #999999;
+    pointer-events: none;
+  }
+
+  .engine-selector select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .engine-selector option {
+    background: #2a2a2a;
+    color: #ffffff;
   }
 
   .search-box input {
@@ -44,6 +91,7 @@
     outline: none;
     color: #ffffff;
     font-size: 16px;
+    padding: 0;
   }
 
   .search-box input::placeholder {
@@ -59,6 +107,7 @@
     color: #aaaaaa;
     cursor: pointer;
     padding: 0;
+    flex-shrink: 0;
   }
 
   .search-box button:hover {
@@ -70,15 +119,40 @@
 <body>
 
   <form class="search-box"
+        id="searchForm"
         action="https://www.google.com/search"
         method="GET"
         target="_top">
 
-    <img class="google-icon"
-         src="https://www.google.com/s2/favicons?domain=google.com&sz=128"
-         alt="Google">
+    <div class="engine-selector">
+
+      <img class="engine-icon"
+           id="engineIcon"
+           src="https://www.google.com/s2/favicons?domain=google.com&sz=128"
+           alt="Google">
+
+      <svg class="selector-arrow"
+           width="10" height="10"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="2"
+           stroke-linecap="round"
+           stroke-linejoin="round">
+        <path d="M6 9L12 15L18 9"/>
+      </svg>
+
+      <select id="engineSelect"
+              aria-label="検索エンジンを選択">
+        <option value="google">Google</option>
+        <option value="youtube">YouTube</option>
+        <option value="amazon">Amazon</option>
+      </select>
+
+    </div>
 
     <input type="text"
+           id="searchInput"
            name="q"
            placeholder="Googleで検索"
            autocomplete="off"
@@ -98,6 +172,71 @@
     </button>
 
   </form>
+
+<script>
+  const engines = {
+    google: {
+      name: "Google",
+      domain: "google.com",
+      action: "https://www.google.com/search",
+      parameter: "q"
+    },
+    youtube: {
+      name: "YouTube",
+      domain: "youtube.com",
+      action: "https://www.youtube.com/results",
+      parameter: "search_query"
+    },
+    amazon: {
+      name: "Amazon",
+      domain: "amazon.co.jp",
+      action: "https://www.amazon.co.jp/s",
+      parameter: "k"
+    }
+  };
+
+  const form = document.getElementById("searchForm");
+  const select = document.getElementById("engineSelect");
+  const icon = document.getElementById("engineIcon");
+  const input = document.getElementById("searchInput");
+
+  function updateEngine(key) {
+    const engine = engines[key] || engines.google;
+
+    form.action = engine.action;
+    input.name = engine.parameter;
+    input.placeholder = engine.name + "で検索";
+    input.setAttribute("aria-label", engine.name + "で検索");
+
+    icon.src =
+      "https://www.google.com/s2/favicons?domain="
+      + engine.domain + "&sz=128";
+
+    icon.alt = engine.name;
+  }
+
+  select.addEventListener("change", () => {
+    updateEngine(select.value);
+
+    try {
+      localStorage.setItem("searchEngine", select.value);
+    } catch (error) {
+      // ストレージが利用できない場合も検索可能
+    }
+  });
+
+  try {
+    const savedEngine = localStorage.getItem("searchEngine");
+
+    if (savedEngine && engines[savedEngine]) {
+      select.value = savedEngine;
+    }
+  } catch (error) {
+    // 初期値のGoogleを使用
+  }
+
+  updateEngine(select.value);
+</script>
 
 </body>
 </html>
