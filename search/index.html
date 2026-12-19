@@ -9,7 +9,7 @@
 <style>
   body {
     margin: 0;
-    padding: 0;
+    padding: 32px 0 0 0;
     background: #191919;
     font-family: Arial, sans-serif;
   }
@@ -109,28 +109,64 @@
   }
 
   /* スマホ等の狭い表示領域 */
-  @media (max-width: 360px) {
+  @media (max-width: 480px) {
+    body {
+      padding: 32px 0 0 0;
+    }
+
     .search-box {
-      gap: 8px;
-      padding-right: 12px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 30px 22px;
+      grid-template-rows: 34px 56px;
+      column-gap: 10px;
+      row-gap: 6px;
+      height: auto;
+      padding: 0 12px;
+      background: #2a2a2a;
     }
 
     .engine-selector {
-      gap: 2px;
-      padding: 0 6px;
+      grid-column: 1 / -1;
+      grid-row: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      height: 34px;
+      padding: 0;
+      border-right: none;
     }
 
     .engine-button {
-      width: 30px;
+      flex: 1;
+      width: auto;
       height: 30px;
+      border-radius: 6px;
     }
 
     .engine-button img {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
+    }
+
+    .search-box input {
+      grid-column: 1;
+      grid-row: 2;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .target-button {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .search-button {
+      grid-column: 3;
+      grid-row: 2;
     }
   }
-    .target-button {
+  .target-button {
     display: flex;
     align-items: center;
     justify-content: center;
